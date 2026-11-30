@@ -1,5 +1,3 @@
-import bcrypt from 'bcrypt';
-import User from '#models/User.js';
 import FieldsValidation from '#validation/FieldsValidation.js'
 
 export default class AuthFormValidation {

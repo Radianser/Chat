@@ -116,7 +116,6 @@ export default class Chat {
     }
 
     async getChatMessages(chatId) {
-        console.log('chatId: ', chatId);
         try {
             return await db.mongo.collection('messages')
                 .find({ conversationId: new ObjectId(chatId) })

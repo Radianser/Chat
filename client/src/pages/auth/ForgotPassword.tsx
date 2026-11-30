@@ -1,7 +1,7 @@
-import '@src/App.css'
-import './style.css'
 import { useUserStore } from '@src/stores/user/userStore';
 import { useState } from 'react';
+import '@src/App.css';
+import './style.css';
 
 export default function ForgotPassword() {
     const { restorePassword, clearError } = useUserStore.getState();

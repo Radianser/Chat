@@ -1,10 +1,9 @@
-import { defineConfig, loadEnv } from 'vite'
-import react, { reactCompilerPreset } from '@vitejs/plugin-react'
-import babel from '@rolldown/plugin-babel'
-import path from 'path'
-import svgr from 'vite-plugin-svgr'
+import { defineConfig, loadEnv } from 'vite';
+import react, { reactCompilerPreset } from '@vitejs/plugin-react';
+import babel from '@rolldown/plugin-babel';
+import path from 'path';
+import svgr from 'vite-plugin-svgr';
 
-// https://vite.dev/config/
 export default defineConfig(({ mode }) => {
     // Загружаем .env из корня проекта ('../' — как в envDir)
     const env = loadEnv(mode, path.resolve(__dirname, '../'), '');
@@ -34,7 +33,7 @@ export default defineConfig(({ mode }) => {
                 },
                 '/socket.io': {
                     target: env.VITE_SERVER_URL,
-                    ws: true, // Включаем WebSocket
+                    ws: true,
                     changeOrigin: true,
                 }
             },
@@ -42,14 +41,14 @@ export default defineConfig(({ mode }) => {
         resolve: {
             alias: {
                 '@src': path.resolve(__dirname, './src'),
-                '@assets': path.resolve(__dirname, './src/assets'),
-                '@pages': path.resolve(__dirname, './src/pages'),
-                '@components': path.resolve(__dirname, './src/components'),
-                '@stores': path.resolve(__dirname, './src/stores'),
                 '@api': path.resolve(__dirname, './src/api'),
-                '@utils': path.resolve(__dirname, './src/utils'),
+                '@assets': path.resolve(__dirname, './src/assets'),
+                '@context': path.resolve(__dirname, './src/context'),
                 '@hooks': path.resolve(__dirname, './src/hooks'),
+                '@pages': path.resolve(__dirname, './src/pages'),
                 '@socket': path.resolve(__dirname, './src/socket'),
+                '@stores': path.resolve(__dirname, './src/stores'),
+                '@utils': path.resolve(__dirname, './src/utils'),
             },
         },
     };

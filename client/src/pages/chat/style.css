@@ -160,7 +160,6 @@
     width: 20px;
     height: 20px;
     cursor: pointer;
-    /* transition: fill 0.3s ease, stroke 0.3s ease; */
 }
 
 .custom-input-close {
@@ -173,7 +172,6 @@
     width: 20px;
     height: 20px;
     cursor: pointer;
-    /* transition: fill 0.3s ease, stroke 0.3s ease; */
 }
 
 .chat-selected {

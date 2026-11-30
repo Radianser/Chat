@@ -9,7 +9,7 @@ import { useUserStore } from '@src/stores/user/userStore';
 export default function ChatSearch() {
     const { findChats, clearSearchedChats } = useChatStore.getState();
     const [inputValue, setInputValue] = useState('');
-    const findChatsDebounce = useRef(debounce(findChats, 500)); // useRef чтобы не пересоздавалась
+    const findChatsDebounce = useRef(debounce(findChats, 500));
     const socket = useSocket();
     const userState = useUserStore((store) => store.state);
 

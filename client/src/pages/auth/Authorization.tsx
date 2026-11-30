@@ -1,6 +1,6 @@
 import { useUserStore } from '@src/stores/user/userStore';
 import { useEffect } from 'react';
-import './style.css'
+import './style.css';
 
 export default function Authorization() {
     const { authorizeUser, clearError, clearAllErrors } = useUserStore.getState();

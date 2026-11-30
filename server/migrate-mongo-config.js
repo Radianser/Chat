@@ -5,7 +5,6 @@ import { fileURLToPath } from 'node:url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Ищем .env на уровень выше папки server (в корне проекта)
 dotenv.config({ path: path.resolve(__dirname, '..', '.env') });
 
 const config = {

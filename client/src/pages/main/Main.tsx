@@ -5,10 +5,10 @@ import Authorization from '@pages/auth/Authorization';
 import Registration from '@pages/auth/Registration';
 import Chat from '@pages/chat/Chat';
 import ChatList from '@pages/chat/ChatList';
-import '@src/App.css';
-import './style.css';
 import { MobileContext } from '@src/context/mobileContext';
 import { useSocket } from '@socket/SocketContext';
+import '@src/App.css';
+import './style.css';
 
 export default function Main() {
     const { theme, toggleTheme } = useTheme();
@@ -77,7 +77,6 @@ export default function Main() {
         );
     }
 
-    console.log('currentUser: ', currentUser);
     if (!currentUser.id) {
         return (
             <div className='chat-auth'>

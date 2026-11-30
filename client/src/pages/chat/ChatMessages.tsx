@@ -151,17 +151,6 @@ export default function ChatMessages() {
             };
         };
 
-        messagesWrapperRef.current?.addEventListener('scroll', handleScroll);
-
-        // проверка при открытии (если сообщения помещаются на экране)
-        if (messagesWrapperRef.current) {
-            const { scrollHeight, clientHeight } = messagesWrapperRef.current;
-            if (scrollHeight <= clientHeight) {
-                markMessageAsRead();
-                useChatStore.getState().clearUnreadIndicator(currentChat._id);
-            };
-        }
-
         const messagesRead = ({ chatId, readerId, lastReadMessageId }: { chatId: string, readerId: number, lastReadMessageId: string }) => {
             if (String(currentChat._id) !== String(chatId)) return;
             
@@ -178,6 +167,16 @@ export default function ChatMessages() {
             
             store.setCurrentChatMessages(newMessages);
         };
+
+        messagesWrapperRef.current?.addEventListener('scroll', handleScroll);
+
+        if (messagesWrapperRef.current) {
+            const { scrollHeight, clientHeight } = messagesWrapperRef.current;
+            if (scrollHeight <= clientHeight) {
+                markMessageAsRead();
+                useChatStore.getState().clearUnreadIndicator(currentChat._id);
+            };
+        }
 
         socket.on('messages_read', messagesRead);
 

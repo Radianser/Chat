@@ -1,8 +1,8 @@
-import '@src/App.css'
-import './style.css'
 import { useUserStore } from '@src/stores/user/userStore';
 import { useEffect, useState } from 'react';
 import { useParams } from "react-router-dom";
+import '@src/App.css';
+import './style.css';
 
 export default function UserVerification() {
     const { id, token } = useParams<{ id: string; token: string }>();

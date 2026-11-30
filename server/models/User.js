@@ -16,7 +16,6 @@ export default class User {
             return result.rows[0].id;
         } catch (error) {
             console.error('❌ Ошибка при создании пользователя:', error);
-            // пробрасываем ошибку дальше, чтобы контроллер знал, что БД упала
             throw error;
         }
     }

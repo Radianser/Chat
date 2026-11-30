@@ -122,7 +122,7 @@ export default function ChatDirect({ scrollToBottom, isAtBottom }: {
                                 }
                                 <div className='message-info'>
                                     {
-                                        message.updatedAt === message.createdAt
+                                        new Date(message.updatedAt).toISOString().split('.')[0] === new Date(message.createdAt).toISOString().split('.')[0]
                                             ?   ''
                                             :   <div>edited</div>
                                     }
@@ -136,7 +136,10 @@ export default function ChatDirect({ scrollToBottom, isAtBottom }: {
                             </div>
                             {
                                 currentChatMessages[index - 1]?.senderId != message.senderId || messageDatePrev != messageDateCurrent
-                                    ?   <img src={currentUser.img} alt="" />
+                                    ?   <img src={currentUser.img
+                                            ?   currentUser.img
+                                            :   defaultChatImg} alt=""
+                                        />
                                     :   <span style={{width: '33px'}}></span>
                             }
                         </div>

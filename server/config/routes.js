@@ -71,7 +71,6 @@ export const initRoutes = async (application) => {
     }
 
     if (routeLog.length > 0) {
-        // Сортируем по алфавиту для удобства (опционально)
         routeLog.sort((a, b) => a.Path.localeCompare(b.Path));
         
         console.log('\n🗺️  Дерево роутов:');
@@ -122,7 +121,6 @@ const registerRoute = async (route) => {
 			(['CsrfMiddleware', ...route.middlewares, 'UserActivityMiddleware'] || []).map(async (name) => {
 				if (!middlewaresCache.has(name)) {
                     const MiddlewareModule = await import(`#middlewares/${name}.js`);
-					// Сохраняем именно функцию
 					middlewaresCache.set(name, MiddlewareModule[name] || MiddlewareModule.default);
 				}
 				return middlewaresCache.get(name);

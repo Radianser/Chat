@@ -4,8 +4,7 @@
  */
 export async function up(knex) {
     await knex.schema.alterTable('users', (table) => {
-        table.timestamp('last_seen_at', { useTz: true }) // ✅ timestamptz
-             .defaultTo(knex.fn.now()); // ✅ теперь база сама подставит время
+        table.timestamp('last_seen_at', { useTz: true }).defaultTo(knex.fn.now());
     });
 }
 

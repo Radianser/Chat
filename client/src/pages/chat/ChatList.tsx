@@ -4,8 +4,8 @@ import ChatListItem from '@pages/chat/ChatListItem';
 import { useChatStore } from '@src/stores/chat/chatStore';
 import { useUserStore } from '@src/stores/user/userStore';
 import { useSocket } from '@socket/SocketContext';
-import './style.css';
 import newMessageSound from '@assets/new_message.mp3';
+import './style.css';
 
 export default function ChatList() {
     const currentUser = useUserStore((store) => store.state);
@@ -18,8 +18,6 @@ export default function ChatList() {
 
     useEffect(() => {
         if (!socket || !currentUser.id) return;
-
-        socket.emit('get_chat_list', [currentUser.id]);
 
         const getChatList = ({ chats, errors }: { chats: Record<string, any>[], errors: string[] }) => {
             if (errors.length) {
@@ -93,6 +91,7 @@ export default function ChatList() {
         socket.on('new_incoming_message', newIncomingMessage);
         socket.on('message_updated', messageUpdated);
         socket.on('messages_read', messagesRead);
+        socket.emit('get_chat_list', [currentUser.id]);
 
         return () => {
             socket.off('get_chat_list', getChatList);

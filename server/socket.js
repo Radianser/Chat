@@ -2,8 +2,6 @@ import { Server } from 'socket.io';
 import ChatController from '#controllers/ChatController.js';
 import User from '#models/User.js';
 import Chat from '#models/Chat.js';
-// import { db } from "#config/db_conn.js";
-// import { ObjectId } from "mongodb";
 
 let io = null;
 
@@ -58,8 +56,6 @@ export const initSocket = async (server) => {
         });
 
         socket.on('get_chat_list', async (data) => {
-            console.log('📥 get_chat_list на сервере:', data);
-            
             const [userId] = data;
             let conversations = await (new ChatController).getChatList(userId);
 
@@ -67,8 +63,6 @@ export const initSocket = async (server) => {
         });
 
         socket.on('get_messages', async (data) => {
-            // console.log('📥 get_messages на сервере:', data);
-            
             const [chatId] = data;
             let messages = await (new ChatController).getChatMessages(chatId);
 
@@ -80,8 +74,6 @@ export const initSocket = async (server) => {
         });
 
         socket.on('send_new_message', async (newMessage) => {
-            // console.log('📥 send_new_message на сервере:', newMessage);
-            
             try {
                 const { conversation, savedMessage, errors } = await (new ChatController).saveMessage(newMessage);
 
@@ -101,8 +93,6 @@ export const initSocket = async (server) => {
         });
 
         socket.on('update_message', async (message) => {
-            console.log('📥 update_message на сервере:', message);
-            
             try {
                 const { updatedMessage, errors } = await (new ChatController).updateMessage(message);
 
@@ -113,8 +103,6 @@ export const initSocket = async (server) => {
         });
 
         socket.on('mark_messages_as_read', async ({ chatId, lastReadMessageId, lastReadMessageCreatedAt }) => {
-            // console.log('📥 mark_messages_as_read на сервере:', { chatId, lastReadMessageId, lastReadMessageCreatedAt });
-            
             try {
                 // обновляем все сообщения в чате, где senderId != userId и status != 'read'
                 // обновляем те, что были созданы до lastReadMessageId
@@ -146,8 +134,6 @@ export const initSocket = async (server) => {
         });
 
         socket.on('get_user_status', async (userIds) => {
-            console.log('onlineUsers: ', onlineUsers);
-
             const offlineUsers = [];
             for (const userId of userIds) {
                 const onlineUser = onlineUsers.get(String(userId));

@@ -80,8 +80,6 @@ export const useChatStore = create<iChatStore>((set) => ({
 					}
 				}));
 			}
-
-			// console.log('store.state: ', get().state);
 		} catch (error) {
 			console.error('Ошибка запроса:', error);
 		}

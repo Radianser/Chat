@@ -1,8 +1,5 @@
-import path from 'path';
-import fs from 'fs';
 import User from '#models/User.js';
 import Chat from '#models/Chat.js';
-import FieldsValidation, { ValidationError } from '#validation/FieldsValidation.js'
 import { db } from "#config/db_conn.js";
 
 export default class ChatController {
@@ -14,8 +11,6 @@ export default class ChatController {
         const searchString = request.body.string;
 
         try {
-            // let validated = (new FieldsValidation).check_string(searchString);
-
             // 1. Ищем пользователей в PostgreSQL
             const postgreUsers = await (new User).findByNameOrEmail(searchString);
 
@@ -77,12 +72,6 @@ export default class ChatController {
 
             return response.json({ chats: resultChats, errors });
         } catch (error) {
-            // if (error instanceof ValidationError) {
-            //     errors = error.errors;
-            // } else {
-            //     errors = [error.message];
-            // }
-
             console.error(error);
             return response.status(500).json({ chats: [], errors: [error.message] });
         }

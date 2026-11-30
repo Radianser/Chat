@@ -1,6 +1,6 @@
 import { useUserStore } from '@src/stores/user/userStore';
 import { useEffect, useState } from 'react';
-import './style.css'
+import './style.css';
 
 export default function Registration() {
     const { registrateUser, clearError, clearAllErrors } = useUserStore.getState();

@@ -1,7 +1,7 @@
-// node generate_hash.js
+// node server/utils/generate_hash.js
 import bcrypt from 'bcrypt';
 
-const password = '111111aA';
+const password = '123456';
 
 async function generateHash() {
     try {

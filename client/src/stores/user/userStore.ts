@@ -120,7 +120,6 @@ export const useUserStore = create<iUserStore>((set, get) => ({
 
 	clearError: (fieldName: string) => {
 		set((store) => {
-			// на русском: "Из объекта ошибок вытащи поле fieldName в переменную removed (она нам не нужна), а всё остальное сложи в restErrors"
 			const { [fieldName]: removed, ...restErrors } = store.state.errors;
 			
 			return {

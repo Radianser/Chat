@@ -11,7 +11,5 @@ export function useSocketEvent(event:any, handler:any) {
         return () => {
             socket.off(event, handler);
         };
-        // handler в зависимостях — обязательно, если он может меняться
-        // (например, замыкает state). Если handler стабилен — можно не указывать.
     }, [socket, event, handler]);
 }

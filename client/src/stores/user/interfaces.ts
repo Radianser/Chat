@@ -3,7 +3,7 @@ export interface iUserState {
 	name: string,
 	email: string,
 	img: string,
-	errors: Record<string, Array<string>> // объект из строк ключ-значение
+	errors: Record<string, Array<string>>
 }
 
 export interface iUserStore {
