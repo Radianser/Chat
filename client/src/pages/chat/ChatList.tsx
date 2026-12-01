@@ -9,7 +9,6 @@ import './style.css';
 
 export default function ChatList() {
     const currentUser = useUserStore((store) => store.state);
-    const currentChat = useChatStore((store) => store.state.currentChat);
     const chatList = useChatStore((store) => store.state.chatList);
     const searchedChats = useChatStore((store) => store.state.searchedChats);
     const searchErrors = useChatStore((store) => store.state.searchErrors);
@@ -42,12 +41,17 @@ export default function ChatList() {
         }
 
         const newIncomingMessage = ({ message }: { message: Record<string, any> }) => {
-            useChatStore.getState().updateChatList(message);
+            let chatStore = useChatStore.getState();
+            chatStore.updateChatList(message);
+
+            const isTabFocused = document.hasFocus();
+            const isCurrentChat = message.conversationId === chatStore.state.currentChat._id;
+            const shouldPlaySound = !isTabFocused || !isCurrentChat;
 
             if (
                 audioRef.current &&
-                message.conversationId !== currentChat._id &&
-                message.senderId !== currentUser.id
+                message.senderId !== currentUser.id &&
+                shouldPlaySound
             ) {
                 audioRef.current.play().catch(e => console.log("Автоплей заблокирован:", e));
             }
@@ -91,7 +95,6 @@ export default function ChatList() {
         socket.on('new_incoming_message', newIncomingMessage);
         socket.on('message_updated', messageUpdated);
         socket.on('messages_read', messagesRead);
-        socket.emit('get_chat_list', [currentUser.id]);
 
         return () => {
             socket.off('get_chat_list', getChatList);
@@ -101,25 +104,27 @@ export default function ChatList() {
             socket.off('messages_read', messagesRead);
             useChatStore.getState().clearAllChats();
         };
-    }, [socket, currentUser.id, currentChat._id]);
+    }, [socket, currentUser.id]);
 
+    let list;
+    let isEmpty = false;
+
+    if (searchedChats.length && !searchErrors.length) {
+        list = searchedChats.map(chat => <ChatListItem chat={chat} key={chat._id} />);
+    } else if (chatList.length && !searchedChats.length && !searchErrors.length) {
+        list = chatList.map(chat => <ChatListItem chat={chat} key={chat._id} />);
+    } else {
+        list = 'No chats found';
+        isEmpty = true;
+    }
+    
     return (
         <div className="chat-list-wrapper">
             <audio src={newMessageSound} ref={audioRef}></audio>
             <ChatSearch/>
-            {
-                chatList.length > 0 && !searchedChats.length && !searchErrors.length
-                    ?   <div className="chat-list">
-                            {chatList.map(chat => <ChatListItem chat={chat} key={chat._id} />)}
-                        </div>
-                    :   searchedChats.length > 0 && !searchErrors.length
-                            ?   <div className="chat-list">
-                                    {searchedChats.map(chat => <ChatListItem chat={chat} key={chat._id} />)}
-                                </div>
-                            :   <div className="chat-list empty">
-                                    No chats found
-                                </div>
-            }
+            <div className={isEmpty ? "chat-list empty" : "chat-list"}>
+                {list}
+            </div>
         </div>
     );
 }

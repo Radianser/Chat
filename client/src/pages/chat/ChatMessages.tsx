@@ -12,12 +12,15 @@ export default function ChatMessages() {
 
     const socket = useSocket();
     const messagesWrapperRef = useRef<HTMLDivElement>(null);
+    const [isMessagesLoading, setIsMessagesLoading] = useState<boolean>(false);
+    const [chatOpacity, setChatOpacity] = useState<number>(0);
     const [typingUsers, setTypingUsers] = useState<Record<string, any>[]>([]);
     const typingTimers = useRef<{ [key: string]: any }>({});
 
     const scrollToBottom = () => {
         if (!messagesWrapperRef.current) return;
         requestAnimationFrame(() => {
+            // без setTimeout не работает в firefox
             setTimeout(() => {
                 if (messagesWrapperRef.current) {
                     messagesWrapperRef.current.scrollTop = messagesWrapperRef.current.scrollHeight;
@@ -39,14 +42,19 @@ export default function ChatMessages() {
         Object.values(typingTimers.current).forEach(clearTimeout);
         typingTimers.current = {};
 
-        socket.emit('get_messages', [currentChat._id]);
-
         const getMessages = ({ messages }: { messages: any[] }) => {
             useChatStore.getState().setCurrentChatMessages(messages);
             scrollToBottom();
+            setIsMessagesLoading(false);
+
+            requestAnimationFrame(() => {
+                setChatOpacity(100);
+            });
         };
 
         socket.on('get_messages', getMessages);
+        socket.emit('get_messages', [currentChat._id]);
+        setIsMessagesLoading(true);
 
         return () => {
             socket.off('get_messages', getMessages)
@@ -186,40 +194,34 @@ export default function ChatMessages() {
         };
     }, [socket, currentChat._id, currentChatMessages.length]);
 
+    useEffect(() => {
+        setChatOpacity(0);
+    }, [currentChat._id]);
+
+    let whoIsTyping = '';
+    if (typingUsers.length === 1) {
+        whoIsTyping = typingUsers[0].name + ' is typing';
+    } else if (typingUsers.length > 1) {
+        const names = typingUsers.map(user => user.name).join(', ');
+        whoIsTyping = names + ' are typing';
+    }
+
     return (
-        <div className="chat-messages" ref={messagesWrapperRef}>
+        <div className="chat-messages" ref={messagesWrapperRef} style={{ opacity: chatOpacity }}>
             { 
                 currentChat.type === 'direct'
                     ?   <ChatDirect
+                            isMessagesLoading={isMessagesLoading}
                             scrollToBottom={scrollToBottom}
                             isAtBottom={isAtBottom}
                         />
                     :   <ChatGroup/> 
             }
             {
-                typingUsers.length === 1
+                typingUsers.length
                     ?   <div className='typing-indicator'>
-                            <div>
-                                {typingUsers.map((user: Record<string, any>) => `${user.name} is typing`)}
-                            </div>
-                            <div className='typing-indicator-points-wrapper'>
-                                <div className='typing-indicator-points'></div>
-                                <div className='typing-indicator-points'></div>
-                                <div className='typing-indicator-points'></div>
-                            </div>
-                        </div>
-                    :   typingUsers.length > 1
-                        ?   <div className='typing-indicator'>
                                 <div>
-                                    {
-                                        typingUsers.map((user: Record<string, any>, index: number) => {
-                                            if (index === 0) {
-                                                return user.name;
-                                            } else {
-                                                return `, ${user.name}`;
-                                            }
-                                        })
-                                    } are typing
+                                    {whoIsTyping}
                                 </div>
                                 <div className='typing-indicator-points-wrapper'>
                                     <div className='typing-indicator-points'></div>
@@ -227,7 +229,7 @@ export default function ChatMessages() {
                                     <div className='typing-indicator-points'></div>
                                 </div>
                             </div>
-                        :   ''
+                    :   ''
             }
         </div>
     );

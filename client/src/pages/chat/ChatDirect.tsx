@@ -5,7 +5,8 @@ import { useUserStore } from '@src/stores/user/userStore';
 import SentMarkIcon from '@assets/checkMark.svg?react';
 import SeenMarkIcon from '@assets/doneMark.svg?react';
 
-export default function ChatDirect({ scrollToBottom, isAtBottom }: {
+export default function ChatDirect({ isMessagesLoading, scrollToBottom, isAtBottom }: {
+    isMessagesLoading: boolean,
     scrollToBottom: () => void,
     isAtBottom: () => boolean
 }) {
@@ -21,7 +22,9 @@ export default function ChatDirect({ scrollToBottom, isAtBottom }: {
     });
     const initialMessageText = useRef('');
 
-    if (!currentChatMessages.length) {
+    if (isMessagesLoading) return null;
+
+    if (!currentChatMessages.length && !isMessagesLoading) {
         return (
             <div className='no-messages-wrapper'>
                 <div className='no-messages-text'>There are no messages yet</div>

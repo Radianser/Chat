@@ -36,6 +36,8 @@ export const initSocket = async (server) => {
                     socket.join(chat._id.toString());
                     console.log(`Сокет ${socket.id} подписан на комнату чата ${chat._id}`);
                 });
+
+                socket.emit('get_chat_list', { chats, errors });
             } catch (error) {
                 console.error('Ошибка при подписке на чаты:', error);
             }
