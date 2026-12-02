@@ -41,16 +41,8 @@ export default function Main() {
         };
 
         getUser();
-
-        (window as any).user = currentUser;
-        const unsubscribe = useUserStore.subscribe((newState) => {
-            (window as any).user = newState.state;
-        });
         
-        return () => {
-            unsubscribe();
-            delete (window as any).user;
-        };
+        return () => {};
     }, []);
 
     function handleClick(e: any, type: string) {
@@ -68,11 +60,8 @@ export default function Main() {
 
     if (isLoading) {
         return (
-            <div className='chat-auth'>
-                <div className='loader-wrapper'>
-                    <p>Loading</p>
-                    <span className="loader"></span>
-                </div>
+            <div className='loader-wrapper'>
+                <span className="loader"></span>
             </div>
         );
     }
