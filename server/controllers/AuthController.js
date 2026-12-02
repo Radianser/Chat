@@ -1,11 +1,11 @@
 import User from '#models/User.js';
 import Token from '#models/Token.js';
 import bcrypt from 'bcrypt';
-import AuthFormValidation from '#validation/AuthForm.js'
-import RegFormValidation from '#validation/RegForm.js'
-import PassFormValidation from '#validation/PassForm.js'
-import FieldsValidation from '#validation/FieldsValidation.js'
-import MailController from '#controllers/MailController.js'
+import AuthFormValidation from '#validation/AuthForm.js';
+import RegFormValidation from '#validation/RegForm.js';
+import PassFormValidation from '#validation/PassForm.js';
+import FieldsValidation from '#validation/FieldsValidation.js';
+import { getChannel } from '#config/rabbit.js';
 
 export default class AuthController {
     constructor() {}
@@ -51,8 +51,26 @@ export default class AuthController {
             const id = await (new User).createUser(request.body.name, validated.email.value, password);
             const url = this.create_url_link('verification', id);
 
-            (new MailController).send('registration', validated.email.value, url);
-            validated.message = "Мы отправили вам письмо на электронную почту для завершения регистрации.";
+            try {
+                const channel = getChannel();
+                const emailData = {
+                    subject: 'registration',
+                    to: validated.email.value,
+                    url: url
+                };
+
+                channel.sendToQueue(
+                    'email_queue', 
+                    Buffer.from(JSON.stringify(emailData)),
+                    { persistent: true }
+                );
+
+                validated.message = "Мы отправили вам письмо на электронную почту для завершения регистрации.";
+                console.log('📧 Задача на отправку письма о регистрации добавлена в очередь');
+            } catch (error) {
+                validated.message = error.message;
+                console.error('Ошибка добавления задачи в очередь:', error);
+            }
         }
 
         return response.status(200).type('application/json').send({
@@ -69,8 +87,26 @@ export default class AuthController {
             const user = await (new User).findByEmail(validated.email.value);
             const url = this.create_url_link('change-password', user.id);
 
-            (new MailController).send('password_restore', user.email, url);
-            validated.message = "Мы отправили вам письмо на электронную почту для сброса пароля.";
+            try {
+                const channel = getChannel();
+                const emailData = {
+                    subject: 'password_restore',
+                    to: user.email,
+                    url: url
+                };
+
+                channel.sendToQueue(
+                    'email_queue', 
+                    Buffer.from(JSON.stringify(emailData)),
+                    { persistent: true }
+                );
+
+                validated.message = "Мы отправили вам письмо на электронную почту для сброса пароля.";
+                console.log('📧 Задача на отправку письма о смене пароля добавлена в очередь');
+            } catch (error) {
+                validated.message = error.message;
+                console.error('Ошибка добавления задачи в очередь:', error);
+            }
         }
 
         return response.status(200).type('application/json').send({

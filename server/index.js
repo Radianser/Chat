@@ -12,6 +12,7 @@ import { sessionParams } from '#config/sessions.js';
 import { initDatabases } from "#config/db_conn.js";
 import { setCsrfToken } from '#middlewares/CsrfMiddleware.js';
 import { initSocket } from "./socket.js";
+import { connectRabbitMQ } from '#config/rabbit.js';
 
 const app = express();
 const server = createServer(app);
@@ -47,6 +48,7 @@ app.get('/csrf-token', (req, res) => res.json({ csrfToken: req.session.csrf_toke
 // 6. Запуск сервера
 const startServer = async () => {
     await initDatabases();
+    await connectRabbitMQ();
     await initRoutes(app);
     await initSocket(server);
 

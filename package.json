@@ -4,13 +4,14 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
+    "workers": "cd server && npm run workers",
     "build:client": "cd client && npm run build",
     "preview:client": "cd client && npm run preview",
     "dev:client": "cd client && npm run dev",
     "dev:server": "cd server && npm run dev",
     "prod:server": "cd server && npm run start",
-    "dev": "concurrently \"npm run dev:client\" \"npm run dev:server\"",
-    "prod": "npm run build:client && concurrently \"npm run preview:client\" \"npm run prod:server\""
+    "dev": "concurrently \"npm run dev:client\" \"npm run dev:server\" \"npm run workers\"",
+    "prod": "npm run build:client && concurrently \"npm run preview:client\" \"npm run prod:server\" \"npm run workers\""
   },
   "keywords": [],
   "author": "",

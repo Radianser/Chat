@@ -14,7 +14,7 @@ const transporter = nodemailer.createTransport({
 export default class MailController {
     constructor() { }
 
-    send(subject, email, url) {
+    async send(subject, email, url) {
         let template_name = `get_${subject}_template`;
         let html = this[template_name](url);
         let subject_title = '';
@@ -31,7 +31,7 @@ export default class MailController {
             break;
         }
 
-        this.send_email(email, subject_title, '', html);
+        return await this.send_email(email, subject_title, '', html);
     }
 
     async send_email(to, subject, text, html) {
