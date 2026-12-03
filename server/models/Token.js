@@ -37,4 +37,18 @@ export default class Token {
             throw error;
         }
     }
+
+    async deleteByTime(min = 15) {
+        try {
+            const query = `
+                DELETE FROM tokens
+                WHERE created_at < NOW() - make_interval(mins => $1)
+            `;
+            const result = await db.pg.query(query, [min]);
+            return result.rowCount || 0;
+        } catch (error) {
+            console.error('❌ Ошибка при удалении токенов:', error);
+            throw error;
+        }
+    }
 }

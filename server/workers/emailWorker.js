@@ -10,9 +10,27 @@ const startWorker = async () => {
         const connection = await amqp.connect(process.env.RABBITMQ_URL);
         const channel = await connection.createChannel();
 
-        await channel.assertQueue('email_queue', { durable: true });
-        channel.prefetch(1); // забираем по 1 письму за раз (prefetch), чтобы не перегружать SMTP
+        
+        await channel.assertQueue('email_dead_letter_queue', { durable: true });
+        
+        await channel.assertQueue('email_retry_queue', {
+            durable: true,
+            arguments: {
+                'x-dead-letter-exchange': '',
+                'x-dead-letter-routing-key': 'email_queue',
+                'x-message-ttl': Number(process.env.RABBITMQ_TTL) * 1000
+            }
+        });
 
+        await channel.assertQueue('email_queue', {
+            durable: true,
+            arguments: {
+                'x-dead-letter-exchange': '',
+                'x-dead-letter-routing-key': 'email_dead_letter_queue'
+            }
+        });
+
+        channel.prefetch(1); // забираем по 1 письму за раз (prefetch), чтобы не перегружать SMTP
         console.log('👷 Воркер запущен и ждет задачи...');
 
         channel.consume('email_queue', async (msg) => {

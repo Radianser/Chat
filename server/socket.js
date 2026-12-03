@@ -2,6 +2,7 @@ import { Server } from 'socket.io';
 import ChatController from '#controllers/ChatController.js';
 import User from '#models/User.js';
 import Chat from '#models/Chat.js';
+import { userActivitySocketTracker } from '#middlewares/UserActivityMiddleware.js';
 
 let io = null;
 
@@ -28,6 +29,7 @@ export const initSocket = async (server) => {
             socket.userId = String(userId);
             onlineUsers.set(socket.userId, socket.id);
             socket.join(`user_${socket.userId}`);
+            userActivitySocketTracker(socket.userId);
 
             try {
                 const { chats, errors } = await (new ChatController).getChatList(userId);
@@ -60,6 +62,7 @@ export const initSocket = async (server) => {
         socket.on('get_chat_list', async (data) => {
             const [userId] = data;
             let conversations = await (new ChatController).getChatList(userId);
+            userActivitySocketTracker(socket.userId);
 
             socket.emit('get_chat_list', conversations);
         });
@@ -67,15 +70,19 @@ export const initSocket = async (server) => {
         socket.on('get_messages', async (data) => {
             const [chatId] = data;
             let messages = await (new ChatController).getChatMessages(chatId);
+            userActivitySocketTracker(socket.userId);
 
             socket.emit('get_messages', messages);
         });
 
         socket.on('user_typing', async (data) => {
+            userActivitySocketTracker(socket.userId);
             io.to(data.chatId).emit('user_typing', { id: data.userId, name: data.userName });
         });
 
         socket.on('send_new_message', async (newMessage) => {
+            userActivitySocketTracker(socket.userId);
+
             try {
                 const { conversation, savedMessage, errors } = await (new ChatController).saveMessage(newMessage);
 
@@ -95,6 +102,8 @@ export const initSocket = async (server) => {
         });
 
         socket.on('update_message', async (message) => {
+            userActivitySocketTracker(socket.userId);
+
             try {
                 const { updatedMessage, errors } = await (new ChatController).updateMessage(message);
 
@@ -105,6 +114,8 @@ export const initSocket = async (server) => {
         });
 
         socket.on('mark_messages_as_read', async ({ chatId, lastReadMessageId, lastReadMessageCreatedAt }) => {
+            userActivitySocketTracker(socket.userId);
+
             try {
                 // обновляем все сообщения в чате, где senderId != userId и status != 'read'
                 // обновляем те, что были созданы до lastReadMessageId

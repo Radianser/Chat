@@ -144,7 +144,7 @@ export default class User {
             return result.rows[0]?.last_seen_at;
         } catch (error) {
             console.error('❌ Ошибка при обновлении last_seen_at:', error);
-            throw error; 
+            throw error;
         }
     }
 }

@@ -30,7 +30,7 @@ export const connectRabbitMQ = async () => {
             arguments: {
                 'x-dead-letter-exchange': '', 
                 'x-dead-letter-routing-key': 'email_queue', // Возврат в основную очередь
-                'x-message-ttl': 5000 // Задержка 5 секунд перед повтором
+                'x-message-ttl': Number(process.env.RABBITMQ_TTL) * 1000 // Задержка 5 секунд перед повтором
             }
         });
 
