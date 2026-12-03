@@ -7,6 +7,18 @@ export const connectRabbitMQ = async () => {
     try {
         const connection = await amqp.connect(process.env.RABBITMQ_URL);
         channel = await connection.createChannel();
+        const isDev = process.env.APP_MODE === 'dev';
+
+        if (isDev) {
+            try {
+                await channel.deleteQueue('email_queue');
+                await channel.deleteQueue('email_retry_queue');
+                await channel.deleteQueue('email_dead_letter_queue');
+                console.log('🗑️ [DEV] Старые очереди удалены');
+            } catch (error) {
+                console.log('🗑️ [DEV] Очередей для удаления не найдено');
+            }
+        }
 
         // 1. Создаем мертвую очередь (DLQ)
         await channel.assertQueue('email_dead_letter_queue', { durable: true });

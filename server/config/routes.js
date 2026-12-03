@@ -32,7 +32,7 @@ const routes = [
         method: 'POST',
         controller: 'AuthController',
         action: 'logout_user',
-        middlewares: []
+        middlewares: ['AuthMiddleware']
     },
     {
         path: '/restore-password/',
@@ -53,7 +53,7 @@ const routes = [
         method: 'POST',
         controller: 'ChatController',
         action: 'findChats',
-        middlewares: []
+        middlewares: ['AuthMiddleware']
     }
 ];
 

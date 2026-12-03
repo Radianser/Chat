@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useSocket } from '@socket/SocketContext';
 import { useChatStore } from '@src/stores/chat/chatStore.ts';
 import { useUserStore } from '@src/stores/user/userStore';
@@ -36,7 +36,7 @@ export default function ChatDirect({ isMessagesLoading, scrollToBottom, isAtBott
         if (e.code === 'Enter' && !e.shiftKey && !e.altKey && !e.ctrlKey) {
             e.preventDefault();
             
-            if (initialMessageText.current !== editingMessage.text) {
+            if (initialMessageText.current.trim() !== editingMessage.text.trim()) {
                 socket?.emit('update_message', {
                     ...message,
                     text: editingMessage.text
@@ -54,7 +54,7 @@ export default function ChatDirect({ isMessagesLoading, scrollToBottom, isAtBott
     }
 
     const updateMessage = (message: Record<string, any>) => {
-        if (initialMessageText.current !== editingMessage.text) {
+        if (initialMessageText.current.trim() !== editingMessage.text.trim()) {
             socket?.emit('update_message', {
                 ...message,
                 text: editingMessage.text
@@ -103,19 +103,16 @@ export default function ChatDirect({ isMessagesLoading, scrollToBottom, isAtBott
                             <div>
                                 {
                                     editingMessage.isEditing && editingMessage.id == message._id
-                                        ?   <input
-                                                type="text"
-                                                className='message-editing'
-                                                value={editingMessage.text}
-                                                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEditingMessage((prev: Record<string, any>) => ({
+                                        ?   <MessageEditor
+                                                editingMessage={editingMessage}
+                                                onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setEditingMessage((prev: Record<string, any>) => ({
                                                         ...prev,
                                                         text: e.target.value
                                                     }))
                                                 }
-                                                onFocus={(e) => initialMessageText.current = e.target.value}
+                                                onFocus={(e: React.FocusEvent<HTMLTextAreaElement>) => initialMessageText.current = e.target.value}
                                                 onBlur={() => updateMessage(message)}
-                                                onKeyUp={(e) => updateMessageOnEnter(e, message)}
-                                                autoFocus
+                                                onKeyUp={(e: React.KeyboardEvent) => updateMessageOnEnter(e, message)}
                                             />
                                         :   <div
                                                 onClick={() => handleClick(message)}
@@ -181,4 +178,38 @@ export default function ChatDirect({ isMessagesLoading, scrollToBottom, isAtBott
             })}
         </>
     )
+}
+
+function MessageEditor({ editingMessage, onChange, onFocus, onBlur, onKeyUp }: {
+    editingMessage: Record<string, any>,
+    onChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void,
+    onFocus: (e: React.FocusEvent<HTMLTextAreaElement>) => void,
+    onBlur: () => void,
+    onKeyUp: (e: React.KeyboardEvent) => void
+}) {
+    const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+    useEffect(() => {
+        if (textareaRef.current) {
+            textareaRef.current.style.height = 'auto';
+            textareaRef.current.style.height = `${textareaRef.current.scrollHeight}px`;
+        }
+    }, []);
+
+    return (
+        <textarea
+            ref={textareaRef}
+            className='message-editing'
+            defaultValue={editingMessage.text}
+            onChange={(e) => {
+                onChange(e);
+                e.target.style.height = 'auto';
+                e.target.style.height = `${e.target.scrollHeight}px`;
+            }}
+            onFocus={onFocus}
+            onBlur={onBlur}
+            onKeyUp={onKeyUp}
+            autoFocus
+        />
+    );
 }

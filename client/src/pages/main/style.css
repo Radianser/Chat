@@ -61,7 +61,6 @@
 .main-chat-page {
 	width: 100%;
 	display: grid;
-    min-height: calc(100svh - 80px);
     grid-template-columns: minmax(0, 0.5fr) minmax(0, 1fr);
 	border: 1px solid var(--secondary);
     border-radius: 10px;
@@ -70,6 +69,7 @@
 
 .chat-window-wrapper {
 	background-color: var(--secondary);
+    min-height: calc(100svh - 80px);
 }
 
 .chat-window-empty {
@@ -112,32 +112,43 @@
 }
 
 .chat-window {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
     height: 100%;
+    overflow: hidden;
 }
 
 .chat-messages {
-    height: calc(100svh - 216px);
+    max-height: calc(100svh - 216px);
     display: flex;
     flex-direction: column;
     padding: 10px;
-    overflow: auto;
+    overflow-y: auto;
+    min-height: 0;
 }
 
 .chat-inputs-wrapper {
     background-color: var(--primary);
-    height: 60px;
     padding: 10px;
     box-sizing: border-box;
 }
 
-.chat-input {
+.chat-textarea {
     width: 100%;
+    resize: none;
+    overflow-y: auto;
+    max-height: 100px;
+    min-height: 40px;
     border: none;
     outline: none;
-    text-indent: 15px;
+    padding: 10px 45px 10px 10px;
+    border-radius: 10px;
     background-color: var(--secondary);
-    color: var(--text);
-    padding-right: 45px;
+    /* background: transparent; */
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    box-sizing: border-box;
 }
 
 @media (max-width: 768px) {

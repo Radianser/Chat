@@ -1,7 +1,7 @@
 import '../env.js';
 import MongoStore from 'connect-mongo';
 
-const interval = 60 * 60 * 1000;
+const interval = 1 * 60 * 60 * 1000;
 
 export const sessionParams = {
     // Аналог session.use_strict_mode: сервер сам генерирует ID
